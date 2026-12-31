@@ -1,0 +1,49 @@
+name: Deploy static website to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website files
+        uses: actions/checkout@v4
+
+      - name: Retrieve all 33 original photos
+        run: |
+          set -euo pipefail
+          mkdir -p photos
+          base='https://dsria52747r5e.ok.kimi.link/photos'
+          for n in $(seq -w 1 33); do
+            curl --fail --location --retry 5 --retry-all-errors \
+              "$base/memory-$n.jpg" --output "photos/memory-$n.jpg"
+          done
+          test "$(find photos -maxdepth 1 -type f -name 'memory-*.jpg' | wc -l)" = 33
+          file photos/memory-01.jpg | grep -q 'JPEG image data'
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload complete static website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
