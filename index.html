@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111d3d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23d6b65d' d='M32 5l7 19 20 1-16 13 5 20-16-11-17 11 6-20L5 25l20-1z'/%3E%3C/svg%3E">
+  <title>祝我们100天快乐🙂 · All the best 2027</title>
+  <style>
+    :root {
+      --paper: #111d3d;
+      --night: #08172e;
+      --ink: #eee6df;
+      --night-ink: #e9e4df;
+      --focus: #f3cf83;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+    button { font: inherit; }
+    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; }
+    #loading {
+      position: fixed; inset: 0; z-index: 6; display: grid; place-items: center;
+      background: var(--paper); color: #d4c5c3; font-size: 14px; letter-spacing: .12em;
+      transition: opacity .45s ease; pointer-events: none;
+    }
+    #loading.done { opacity: 0; }
+    #couple {
+      position: fixed; z-index: 3; top: max(20px, env(safe-area-inset-top)); left: 16px; right: 16px;
+      text-align: center; pointer-events: none; color: #eee5dc; transition: color .6s ease;
+    }
+    #couple .names { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 14px; line-height: 1.55; letter-spacing: .055em; }
+    #couple .names strong { font-size: 22px; font-weight: 500; letter-spacing: .065em; }
+    #couple .date { margin-top: 5px; font: 11px/1.5 Georgia, "PingFang SC", serif; letter-spacing: .19em; opacity: .78; }
+    body.night #couple { color: #eee5dc; }
+    #interface {
+      position: fixed; z-index: 5; left: 0; right: 0;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; gap: 15px;
+      pointer-events: none; transition: color .6s ease;
+    }
+    #celebrate {
+      pointer-events: auto; min-width: 196px; min-height: 54px; padding: 14px 30px; margin-bottom: 36px;
+      border: 1px solid #dfb45c; border-radius: 999px;
+      background: #f3cf83; color: #3e3328;
+      box-shadow: 0 10px 30px rgba(181, 135, 48, .28), 0 0 0 6px rgba(243, 207, 131, .18), inset 0 1px 0 rgba(255,255,255,.72);
+      cursor: pointer; font-size: 16px; font-weight: 650; letter-spacing: .08em;
+      transition: transform .2s ease, background-color .3s ease, color .3s ease, box-shadow .2s ease;
+    }
+    #celebrate:hover { transform: translateY(-3px); background: #f8d993; box-shadow: 0 13px 34px rgba(181,135,48,.34), 0 0 0 7px rgba(243,207,131,.22); }
+    #celebrate:active { transform: translateY(0) scale(.97); }
+    #instructions {
+      display: flex; align-items: center; justify-content: center; gap: 13px;
+      font-family: Georgia, "Times New Roman", serif; font-size: 11px;
+      letter-spacing: .015em; opacity: .82; white-space: nowrap;
+    }
+    #instructions i { width: 2px; height: 2px; border-radius: 50%; background: currentColor; opacity: .55; }
+    body.night { color: var(--night-ink); }
+    body.night #celebrate {
+      color: #3e3328; background: #f3cf83; border-color: #ffe5ad;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22), 0 0 0 6px rgba(243,207,131,.14);
+    }
+    body.night #celebrate:hover { background: #f8d993; box-shadow: 0 13px 34px rgba(0,0,0,.26), 0 0 0 7px rgba(243,207,131,.2); }
+    #quiz-card {
+      position: fixed; z-index: 4; left: 50%; top: 47%; width: min(90vw, 420px);
+      padding: 27px 28px 25px; border: 1px solid rgba(255,255,255,.86); border-radius: 28px;
+      background: #fff8f3; color: #715457; text-align: center; text-shadow: none;
+      box-shadow: 0 24px 80px rgba(4,15,32,.32), 0 0 0 8px rgba(238,177,187,.12);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translate(-50%, -45%) scale(.94);
+      transition: opacity .5s ease .5s, transform .5s ease .5s, visibility .5s ease .5s;
+    }
+    body.show-quiz #quiz-card { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -45%) scale(1); }
+    #quiz-card [hidden] { display: none !important; }
+    .quiz-hearts { display: flex; align-items: center; justify-content: center; gap: 15px; height: 23px; margin-bottom: 7px; }
+    .quiz-hearts i { position: relative; display: block; width: 13px; height: 13px; border-radius: 3px 0 3px 0; background: #dda0aa; transform: rotate(45deg); }
+    .quiz-hearts i::before, .quiz-hearts i::after { content: ""; position: absolute; width: 13px; height: 13px; border-radius: 50%; background: inherit; }
+    .quiz-hearts i::before { left: -7px; top: 0; }
+    .quiz-hearts i::after { left: 0; top: -7px; }
+    .quiz-hearts i:nth-child(2) { background: #e8c16e; transform: rotate(45deg) scale(.72); }
+    .quiz-hearts i:nth-child(3) { background: #edbcc4; transform: rotate(45deg) scale(.86); }
+    .quiz-kicker { color: #b28c88; font: 10px/1.5 Georgia, serif; letter-spacing: .22em; }
+    #quiz-title { margin: 12px 0 8px; color: #69494f; font-size: 25px; font-weight: 600; letter-spacing: .06em; }
+    #quiz-title span { display: block; margin-top: 8px; color: #ad8889; font-size: 13px; font-weight: 400; letter-spacing: .04em; }
+    .quiz-note { margin: 0 0 18px; color: #a18483; font-size: 13px; line-height: 1.7; }
+    #quiz-answer {
+      display: block; width: 100%; height: 51px; padding: 0 16px; border: 1px solid #ebcfd1; border-radius: 16px;
+      outline: none; background: #fffefd; color: #69494f; caret-color: #c77e8c;
+      font: 18px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      text-align: center; letter-spacing: .12em; user-select: text;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    #quiz-answer::placeholder { color: #c5aeac; font-size: 14px; letter-spacing: .03em; }
+    #quiz-answer:focus { border-color: #d99aa5; box-shadow: 0 0 0 4px rgba(221,160,170,.14); }
+    #quiz-card.is-wrong #quiz-answer { border-color: #d78b98; box-shadow: 0 0 0 4px rgba(215,139,152,.12); }
+    #quiz-submit, #open-letter {
+      width: 100%; min-height: 48px; margin-top: 13px; border: 0; border-radius: 999px;
+      cursor: pointer; font-size: 15px; font-weight: 600; letter-spacing: .08em;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    #quiz-submit { background: #d99aa5; color: #fffdfb; box-shadow: 0 7px 18px rgba(185,112,126,.2); }
+    #open-letter { background: #f3cf83; color: #4c3a2b; box-shadow: 0 7px 18px rgba(181,135,48,.2); }
+    #quiz-submit:hover, #open-letter:hover { transform: translateY(-2px); }
+    #quiz-feedback { min-height: 25px; margin: 13px 0 0; font-size: 15px; line-height: 1.65; color: #ba6e7b; }
+    #quiz-card.is-correct #quiz-feedback { color: #b4775e; font-size: 18px; font-weight: 600; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    #letter-message {
+      position: fixed; z-index: 2; left: 50%; top: 48%; width: min(88vw, 720px); max-height: 64dvh;
+      padding: 27px 34px 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c6a77b transparent;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch; user-select: text;
+      transform: translate(-50%, -45%) scale(.96); color: #fff2df;
+      background: rgba(16, 32, 55, .52); border: 1px solid rgba(234, 203, 168, .2); border-radius: 5px;
+      box-shadow: 0 18px 70px rgba(3, 12, 26, .18); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      text-shadow: 0 2px 18px rgba(4,15,32,.45);
+      transition: opacity .7s ease .35s, transform .7s ease .35s, visibility .7s ease .35s;
+    }
+    body.show-wish #letter-message { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -45%) scale(1); }
+    #letter-message .letter-kicker { font: 11px/1.5 Georgia, serif; letter-spacing: .2em; color: #eacba8; text-align: center; }
+    #letter-message h1 { margin: 11px 0 17px; font-size: 27px; font-weight: 500; letter-spacing: .1em; text-align: center; }
+    #letter-message p { margin: 0 0 11px; font-size: 15px; line-height: 1.9; letter-spacing: .035em; text-align: left; }
+    #letter-message p:last-of-type { margin-bottom: 0; }
+    #letter-message .salutation { color: #f4d9b9; }
+    #letter-message .signature { margin-top: 15px; font-size: 14px; letter-spacing: .08em; color: #eacba8; text-align: right; }
+    #viewer {
+      position: fixed; inset: 0; z-index: 8; display: grid; place-items: center;
+      padding: 28px; background: rgba(25, 30, 40, .46); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px); opacity: 0; visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    #viewer.open { opacity: 1; visibility: visible; }
+    #viewer-backdrop { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; }
+    #memory-card {
+      position: relative; width: min(88vw, 520px); max-height: 84dvh; padding: 13px 13px 22px;
+      background: #fffaf6; border-radius: 4px; box-shadow: 0 30px 90px rgba(13,20,32,.24);
+      transform: scale(.95) translateY(10px); transition: transform .25s ease;
+      pointer-events: none;
+    }
+    #viewer.open #memory-card { transform: scale(1) translateY(0); }
+    #memory-image { display: block; width: 100%; height: auto; max-height: 64dvh; object-fit: contain; background: #fffaf6; }
+    #memory-caption { margin: 17px 8px 0; color: #675b59; font-size: 16px; line-height: 1.65; text-align: center; }
+    #memory-date { margin: 5px 8px 0; color: #998784; font: 12px/1.5 Georgia, serif; text-align: center; letter-spacing: .08em; }
+    #close-viewer {
+      position: absolute; z-index: 2; top: 16px; right: 16px; width: 44px; height: 44px;
+      border: 1px solid rgba(255,255,255,.26); border-radius: 50%; background: rgba(24,31,43,.3);
+      color: #fffaf6; cursor: pointer; font-size: 25px; line-height: 1;
+      transition: background-color .2s ease, transform .2s ease;
+    }
+    #close-viewer:hover { background: rgba(24,31,43,.55); transform: rotate(5deg); }
+    #fallback { position: fixed; inset: 0; display: none; place-items: center; padding: 30px; text-align: center; line-height: 1.8; }
+    @media (max-width: 600px) {
+      #couple { top: max(14px, env(safe-area-inset-top)); }
+      #couple .names { font-size: 12px; line-height: 1.5; letter-spacing: .025em; }
+      #couple .names strong { font-size: 17px; }
+      #couple .date { margin-top: 4px; font-size: 10px; }
+      #quiz-card { top: 47%; width: 88vw; padding: 23px 22px 21px; border-radius: 24px; }
+      #quiz-title { font-size: 23px; }
+      #letter-message { top: 48%; width: 90vw; max-height: 62dvh; padding: 21px 21px 18px; }
+      #letter-message h1 { margin: 9px 0 13px; font-size: 22px; letter-spacing: .06em; }
+      #letter-message p { font-size: 14px; line-height: 1.85; }
+      #letter-message .signature { margin-top: 12px; font-size: 13px; }
+      body.show-wish #letter-message { transform: translate(-50%, -45%) scale(1); }
+      #interface { bottom: max(19px, env(safe-area-inset-bottom)); gap: 12px; }
+      #instructions { gap: 9px; font-size: 10px; }
+      #viewer { padding: 18px; }
+      #memory-card { width: min(92vw, 480px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-CP0IyD-1.js"></script>
+</head>
+<body>
+  <div id="loading" role="status">正在准备我们的 100 天新年惊喜…</div>
+  <header id="couple" aria-label="祝我们100天快乐，跟楠楠在一起的第一个新年。新年，找到爱，找到你。All the best 2027">
+    <div class="names">
+      <strong>祝我们100天快乐🙂</strong>
+      <span>跟楠楠在一起的第一个新年。</span>
+      <span>新年，找到爱，找到你。</span>
+    </div>
+    <div class="date">All the best 2027</div>
+  </header>
+  <div id="interface">
+    <button id="celebrate" type="button" aria-label="发射烟花并回答写给楠楠的解锁问题">点击发射烟花</button>
+    <div id="instructions" aria-hidden="true">
+      <span>Drag to explore</span><i></i><span>Scroll to wander</span><i></i><span>Click to view</span>
+    </div>
+  </div>
+  <section id="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-title" aria-hidden="true">
+    <div class="quiz-hearts" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="quiz-kicker">A LITTLE QUESTION</div>
+    <h2 id="quiz-title">我是你的什么？<span>（温馨提示：两个字）</span></h2>
+    <p class="quiz-note">答对这道小问题，就可以读信啦</p>
+    <form id="quiz-form" autocomplete="off">
+      <label class="sr-only" for="quiz-answer">你的答案</label>
+      <input id="quiz-answer" name="answer" type="text" inputmode="text" maxlength="8" placeholder="请输入两个字的答案" spellcheck="false" aria-invalid="false">
+      <button id="quiz-submit" type="submit">提交答案</button>
+    </form>
+    <p id="quiz-feedback" role="status" aria-live="polite"></p>
+    <button id="open-letter" type="button" hidden>打开信件</button>
+  </section>
+  <section id="letter-message" tabindex="-1" aria-live="polite" aria-hidden="true">
+    <h1>新年快乐🎆！！！</h1>
+    <p>可以叫你楠楠吗哈哈哈，本来我老早就想着做这个来纪念一下我们的100火花呢，没想到变成我们开始一起过的新一年第一天纪念了，怎么说呢，我知道这一天会来，但是你有点贪心了，生日礼物还要个我嘻嘻😁，我当时确实没准备好我要说的话，现在我就简单说一下吧。</p>
+    <p>我也是第一次谈恋爱，你也是，我们都不怎么熟悉这个流程唉好像，笑死我了。</p>
+    <p>我就觉得呢，我们一定要好好包容一下对方，多一点包容，多一点爱，多给对方安全感嘛，就像我如果接下来一段时间不能及时回复你的消息，或者没有及时回复你的消息，我就要跟你说一下我在干嘛呀什么滴对吧😽，还有就是少让对方吃醋这些，你懂吧，在我这肯定是全面肯定你的，你要的话，命都给你啊。</p>
+    <p>马诺楠，我喜欢你，喜欢你的笑声，喜欢你那些照片里自信笑容的灿烂，真的很阳光唉，多笑笑，请保持你的自信（自恋小姐姐一枚鸭），喜欢你的眼睛嘴巴鼻子耳朵脸蛋和头发，喜欢你有趣的灵魂，陪我玩梗，开玩笑，会主动来撩撩我（哦）。</p>
+    <p>我一直知道你是谁，你是马诺楠，你生气了喜欢假装没关系，你会说没事啊，还有点冷漠（好明显哒），我想说不用硬撑呀，你的所有委屈我都想接住、你遇到开心的事也喜欢分享，请继续保持你的活泼、你喜欢玩游戏，我希望也能一直陪着你，尽管有些时候我语气不好，但我已经长教训了，以后不会再凶我的媳妇儿（能这样叫吗）了好吧、你还是一个学习时投入认真的小女孩，许愿我们都不会挂科好吧，所以，我不希望我的消息会打扰到你学习，不希望我们的关系过度影响你的学业、我还记得好多你的小喜好啊…希望你能给我分享更多呀。</p>
+    <p>最后，做我的女朋友，我肯定一心一意对你好，只爱你一个人😘，想把你宠上天，但是我怕你嫌我黏人，怕你腻了，我也会尝试一些新花样，但是你要对我有耐心好不好，所以我得保持一下距离懂吧嘿嘿（应该是你先保持的嘻嘻），把你放在第一位，把你的感受时刻关心着，我也是第一次做别人的男朋友，如果有做的不好的地方，你要及时告诉我，谢谢你，也感谢我自己丫，珍惜了这么一个美好的女孩。</p>
+    <p>我觉得这算比较正式一点的表白了啊，不好意思要确认了关系之后再给你，但是不代表之后不会有了，只是我觉得就算在线上确认，也要有告白，我想再听你确认一遍，马诺楠，我喜欢你，你愿意做我的女朋友，跟我在一起吗？。</p>
+    <p>好正经啊我滴妈，稍微不正经一点：我知道现在还不够长久，你对我的接受程度还没那么高吧，希望通过我之后的努力，我们能够从彬彬有礼变到臭味相投知道吧，让你可以在我面前可以展示你全面的自己啊，比如你可以跟我吐槽一些之前你跟wxy才能讲的事情啊，或者叫个那个，给我看看马蹄这些啊😁。</p>
+    <p>总之，新的一年，我们的开始，很幸福有你，希望和你，一直陪你，始终与你…</p>
+  </section>
+  <div id="viewer" role="dialog" aria-modal="true" aria-labelledby="memory-caption" aria-hidden="true">
+    <button id="viewer-backdrop" type="button" aria-label="关闭照片"></button>
+    <div id="memory-card">
+      <img id="memory-image" alt="我们的 100 天纪念照片">
+      <p id="memory-caption"></p>
+      <p id="memory-date"></p>
+    </div>
+    <button id="close-viewer" type="button" aria-label="关闭照片">×</button>
+  </div>
+  <div id="fallback">这片纪念宇宙需要支持 WebGL 的浏览器。<br>请换用最新版浏览器打开。</div>
+</body>
+</html>
